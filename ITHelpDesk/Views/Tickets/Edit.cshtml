@@ -1,31 +1,40 @@
 ﻿@model ITHelpDesk.Models.SupportTicket
 @{
-    ViewData["Title"] = "Edit Ticket";
+    ViewData["Title"] = $"Edit Ticket {Model.TicketNumber}";
 }
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="card-surface">
-            <h3 class="fw-bold mb-1">Edit Ticket @Model.TicketNumber</h3>
-            <p class="text-muted small mb-4">Update status, technician assignment, or issue details.</p>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <span class="badge bg-dark mb-1">@Model.TicketNumber</span>
+                    <h3 class="fw-bold mb-0">Update Support Ticket</h3>
+                </div>
+                <a asp-action="Details" asp-route-id="@Model.TicketId" class="btn btn-sm btn-outline-secondary">Cancel</a>
+            </div>
 
             <form method="post" asp-action="Edit">
                 <input type="hidden" asp-for="TicketId" />
+                <input type="hidden" asp-for="UserId" />
+                <input type="hidden" asp-for="TicketNumber" />
+
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
                 <div class="mb-3">
-                    <label asp-for="Subject" class="form-label fw-semibold">Subject</label>
-                    <input asp-for="Subject" class="form-control" />
+                    <label asp-for="Subject" class="form-label fw-semibold"></label>
+                    <input asp-for="Subject" class="form-control" required />
                     <span asp-validation-for="Subject" class="text-danger small"></span>
                 </div>
 
                 <div class="row g-3 mb-3">
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label asp-for="CategoryId" class="form-label fw-semibold">Category</label>
                         <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"></select>
                     </div>
-                    <div class="col-md-4">
-                        <label asp-for="Priority" class="form-label fw-semibold">Priority</label>
+
+                    <div class="col-md-6">
+                        <label asp-for="Priority" class="form-label fw-semibold"></label>
                         <select asp-for="Priority" class="form-select">
                             <option value="Low">Low</option>
                             <option value="Medium">Medium</option>
@@ -33,8 +42,11 @@
                             <option value="Critical">Critical</option>
                         </select>
                     </div>
-                    <div class="col-md-4">
-                        <label asp-for="Status" class="form-label fw-semibold">Status</label>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label fw-semibold"></label>
                         <select asp-for="Status" class="form-select">
                             <option value="Open">Open</option>
                             <option value="In Progress">In Progress</option>
@@ -42,18 +54,21 @@
                             <option value="Closed">Closed</option>
                         </select>
                     </div>
-                </div>
 
-                <div class="mb-3">
-                    <label asp-for="AssignedTechnicianId" class="form-label fw-semibold">Assigned Technician</label>
-                    <select asp-for="AssignedTechnicianId" asp-items="ViewBag.Technicians" class="form-select">
-                        <option value="">-- Unassigned --</option>
-                    </select>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="col-md-6">
+                            <label asp-for="AssignedTechnicianId" class="form-label fw-semibold">Assigned Technician</label>
+                            <select asp-for="AssignedTechnicianId" asp-items="ViewBag.Technicians" class="form-select">
+                                <option value="">-- Unassigned --</option>
+                            </select>
+                        </div>
+                    }
                 </div>
 
                 <div class="mb-4">
-                    <label asp-for="Description" class="form-label fw-semibold">Description</label>
-                    <textarea asp-for="Description" rows="5" class="form-control"></textarea>
+                    <label asp-for="Description" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Description" class="form-control" rows="5" required></textarea>
                     <span asp-validation-for="Description" class="text-danger small"></span>
                 </div>
 
@@ -65,7 +80,3 @@
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

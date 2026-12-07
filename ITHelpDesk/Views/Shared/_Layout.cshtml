@@ -21,7 +21,11 @@
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Dashboard">Dashboard</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Tickets" asp-action="Index">Tickets</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Categories" asp-action="Index">Categories</a></li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Categories" asp-action="Index">Categories</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Personnel" asp-action="Index">Staff</a></li>
+                        }
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About">About & Contact</a></li>
                     </ul>
                     <div class="d-flex gap-2 align-items-center">
@@ -77,8 +81,15 @@
             </div>
             <div>
                 <strong>Administration</strong>
-                <a asp-controller="Categories" asp-action="Index">SLA Categories</a>
-                <a asp-controller="Account" asp-action="Login">Staff Sign In</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Categories" asp-action="Index">SLA Categories</a>
+                    <a asp-controller="Personnel" asp-action="Index">Staff & IT Personnel</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Staff Sign In</a>
+                }
             </div>
             <div>
                 <strong>Information</strong>

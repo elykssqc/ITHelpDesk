@@ -1,16 +1,24 @@
 ﻿@model ITHelpDesk.Models.SupportTicket
 @{
-    ViewData["Title"] = Model.TicketNumber;
+    ViewData["Title"] = $"Ticket {Model.TicketNumber}";
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("Technician");
     var statusClass = Model.Status.Replace(" ", "");
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <span class="text-muted small fw-semibold">@Model.TicketNumber</span>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-dark">@Model.TicketNumber</span>
+            <span class="badge badge-priority-@Model.Priority">@Model.Priority Priority</span>
+            <span class="badge badge-status-@statusClass">@Model.Status</span>
+        </div>
         <h2 class="fw-bold mb-0">@Model.Subject</h2>
     </div>
     <div class="d-flex gap-2">
-        <a asp-action="Edit" asp-route-id="@Model.TicketId" class="btn btn-dark">Edit Ticket</a>
+        @if (isStaff)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.TicketId" class="btn btn-dark">Edit Ticket</a>
+        }
         <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
     </div>
 </div>
@@ -18,26 +26,39 @@
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="card-surface mb-4">
-            <h6 class="text-uppercase text-muted small fw-bold mb-2">Issue Description</h6>
+            <h5 class="fw-bold mb-3">Issue Description</h5>
             <p class="mb-0" style="white-space: pre-line;">@Model.Description</p>
         </div>
 
         <div class="card-surface">
             <h5 class="fw-bold mb-3">Activity & Resolution Log</h5>
 
-            @if (!Model.Updates.Any())
+            @{
+                var visibleUpdates = isStaff
+                    ? Model.Updates.OrderByDescending(u => u.CreatedAt).ToList()
+                    : Model.Updates.Where(u => !u.IsInternalNote).OrderByDescending(u => u.CreatedAt).ToList();
+            }
+
+            @if (!visibleUpdates.Any())
             {
-                <p class="text-muted small">No updates logged on this ticket yet.</p>
+                <p class="text-muted small mb-4">No updates or replies posted yet.</p>
             }
             else
             {
                 <div class="vstack gap-3 mb-4">
-                    @foreach (var update in Model.Updates.OrderBy(u => u.CreatedAt))
+                    @foreach (var update in visibleUpdates)
                     {
-                        <div class="border rounded p-3 @(update.IsInternalNote ? "bg-warning-subtle" : "bg-light")">
-                            <div class="d-flex justify-content-between small mb-1">
-                                <strong>@update.Author?.FullName <span class="badge bg-secondary ms-1">@update.UpdateType</span></strong>
-                                <span class="text-muted">@update.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")</span>
+                        <div class="p-3 rounded border @(update.IsInternalNote ? "bg-warning-subtle border-warning" : "bg-light")">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="fw-semibold small">
+                                    @(update.Author?.FullName ?? "System")
+                                    <span class="badge bg-secondary ms-1">@update.UpdateType</span>
+                                    @if (update.IsInternalNote)
+                                    {
+                                        <span class="badge bg-warning text-dark ms-1">Internal Staff Note</span>
+                                    }
+                                </div>
+                                <span class="text-muted small">@update.CreatedAt.ToString("MMM dd, yyyy h:mm tt")</span>
                             </div>
                             <p class="mb-0 small">@update.Notes</p>
                         </div>
@@ -45,53 +66,73 @@
                 </div>
             }
 
-            <form method="post" asp-action="AddUpdate" class="border-top pt-3">
+            <hr class="my-4" />
+
+            <h6 class="fw-bold mb-3">Post an Update</h6>
+            <form method="post" asp-action="AddUpdate">
                 <input type="hidden" name="ticketId" value="@Model.TicketId" />
-                <div class="row g-2 mb-2">
-                    <div class="col-md-4">
-                        <select name="updateType" class="form-select form-select-sm">
-                            <option value="Comment">Comment</option>
-                            <option value="Diagnosis">Diagnosis</option>
-                            <option value="Resolution">Resolution</option>
-                            <option value="Internal Note">Internal Note</option>
-                        </select>
-                    </div>
-                    <div class="col-md-8 d-flex align-items-center">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="isInternalNote" value="true" id="internalCheck" />
-                            <label class="form-check-label small text-muted" for="internalCheck">Mark as internal IT note</label>
+
+                @if (isStaff)
+                {
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Update Type</label>
+                            <select name="updateType" class="form-select form-select-sm">
+                                <option value="Comment">Comment</option>
+                                <option value="Diagnosis">Diagnosis</option>
+                                <option value="Resolution">Resolution</option>
+                                <option value="Internal Note">Internal Note</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="isInternalNote" value="true" id="internalCheck" />
+                                <label class="form-check-label small" for="internalCheck">
+                                    Mark as Internal Note (hidden from requester)
+                                </label>
+                            </div>
                         </div>
                     </div>
+                }
+                else
+                {
+                    <input type="hidden" name="updateType" value="Comment" />
+                    <input type="hidden" name="isInternalNote" value="false" />
+                }
+
+                <div class="mb-3">
+                    <textarea name="notes" class="form-control" rows="3" placeholder="Add follow-up details or reply..." required></textarea>
                 </div>
-                <div class="mb-2">
-                    <textarea name="notes" rows="2" class="form-control" placeholder="Add a progress update or resolution note..." required></textarea>
-                </div>
-                <button type="submit" class="btn btn-sm btn-dark">Post Update</button>
+
+                <button type="submit" class="btn btn-dark btn-sm px-4">Post Update</button>
             </form>
         </div>
     </div>
 
     <div class="col-lg-4">
         <div class="card-surface">
-            <h6 class="text-uppercase text-muted small fw-bold mb-3">Ticket Metadata</h6>
-            <dl class="row small mb-0">
-                <dt class="col-5 text-muted">Status</dt>
-                <dd class="col-7"><span class="badge badge-status-@statusClass">@Model.Status</span></dd>
+            <h6 class="fw-bold text-uppercase text-muted small mb-3">Ticket Metadata</h6>
+            <dl class="row mb-0 small">
+                <dt class="col-5 text-muted mb-2">Requester</dt>
+                <dd class="col-7 fw-semibold mb-2">@(Model.Requester?.FullName ?? "Unknown")</dd>
 
-                <dt class="col-5 text-muted">Priority</dt>
-                <dd class="col-7"><span class="badge badge-priority-@Model.Priority">@Model.Priority</span></dd>
+                <dt class="col-5 text-muted mb-2">Department</dt>
+                <dd class="col-7 mb-2">@(Model.Requester?.Department ?? "General")</dd>
 
-                <dt class="col-5 text-muted">Category</dt>
-                <dd class="col-7">@Model.Category?.CategoryName</dd>
+                <dt class="col-5 text-muted mb-2">Category</dt>
+                <dd class="col-7 mb-2">@(Model.Category?.CategoryName ?? "General")</dd>
 
-                <dt class="col-5 text-muted">Requester</dt>
-                <dd class="col-7">@Model.Requester?.FullName (@Model.Requester?.Department)</dd>
+                <dt class="col-5 text-muted mb-2">Assigned Tech</dt>
+                <dd class="col-7 fw-semibold mb-2">@(Model.AssignedTechnician?.User?.FullName ?? "Unassigned")</dd>
 
-                <dt class="col-5 text-muted">Technician</dt>
-                <dd class="col-7">@(Model.AssignedTechnician?.User?.FullName ?? "Unassigned")</dd>
+                <dt class="col-5 text-muted mb-2">Created</dt>
+                <dd class="col-7 mb-2">@Model.CreatedAt.ToString("MMM dd, yyyy h:mm tt")</dd>
 
-                <dt class="col-5 text-muted">Created</dt>
-                <dd class="col-7">@Model.CreatedAt.ToString("MMM dd, yyyy")</dd>
+                @if (Model.ResolvedAt != null)
+                {
+                    <dt class="col-5 text-muted mb-0">Resolved</dt>
+                    <dd class="col-7 text-success fw-semibold mb-0">@Model.ResolvedAt.Value.ToString("MMM dd, yyyy h:mm tt")</dd>
+                }
             </dl>
         </div>
     </div>

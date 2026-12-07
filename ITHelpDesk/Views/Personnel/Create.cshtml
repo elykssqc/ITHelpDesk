@@ -1,0 +1,74 @@
+﻿@{
+    ViewData["Title"] = "Add Staff Account";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card-surface">
+            <h3 class="fw-bold mb-1">Create Staff Account</h3>
+            <p class="text-muted small mb-4">Register a new Technician or System Administrator.</p>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger py-2 small">@ViewBag.Error</div>
+            }
+
+            <form method="post" asp-action="Create">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Account Role</label>
+                    <select name="role" id="roleSelect" class="form-select">
+                        <option value="Technician" selected>Technician (Support Staff)</option>
+                        <option value="Admin">Admin (Full System Access)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Full Name</label>
+                    <input type="text" name="fullName" class="form-control" placeholder="e.g. Jordan Reyes" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Work Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="jordan@helpdesk.local" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Temporary Password</label>
+                    <input type="password" name="password" class="form-control" required />
+                </div>
+
+                <div id="techFields" class="row g-3 mb-4">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Specialization</label>
+                        <input type="text" name="specialization" id="specInput" class="form-control" placeholder="e.g. Network & Security" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Max Tickets</label>
+                        <input type="number" name="maxActiveTickets" class="form-control" value="5" min="1" max="50" />
+                    </div>
+                </div>
+
+                <input type="hidden" name="department" value="IT Support" />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-dark px-4">Create Account</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const roleSelect = document.getElementById('roleSelect');
+        const techFields = document.getElementById('techFields');
+        const specInput = document.getElementById('specInput');
+
+        roleSelect.addEventListener('change', () => {
+            const isTech = roleSelect.value === 'Technician';
+            techFields.style.display = isTech ? 'flex' : 'none';
+            specInput.required = isTech;
+        });
+    </script>
+}

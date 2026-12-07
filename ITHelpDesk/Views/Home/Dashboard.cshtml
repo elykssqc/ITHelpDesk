@@ -5,8 +5,8 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h2 class="fw-bold mb-1">Service Desk Dashboard</h2>
-        <p class="text-muted mb-0">Overview of current ticket volume and active queue.</p>
+        <h2 class="fw-bold mb-1">@ViewBag.DashboardTitle</h2>
+        <p class="text-muted mb-0">@ViewBag.DashboardSubtitle</p>
     </div>
     <a asp-controller="Tickets" asp-action="Create" class="btn btn-dark">+ Create Ticket</a>
 </div>
@@ -43,36 +43,47 @@
         <h5 class="fw-bold mb-0">Recent Support Tickets</h5>
         <a asp-controller="Tickets" asp-action="Index" class="btn btn-sm btn-outline-dark">View All Tickets</a>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Ticket #</th>
-                    <th>Subject</th>
-                    <th>Category</th>
-                    <th>Requester</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    var statusClass = item.Status.Replace(" ", "");
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-4 text-muted">
+            <p class="mb-2">No tickets in your queue yet.</p>
+            <a asp-controller="Tickets" asp-action="Create" class="btn btn-sm btn-dark">Submit your first ticket</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
                     <tr>
-                        <td class="fw-semibold">@item.TicketNumber</td>
-                        <td>@item.Subject</td>
-                        <td>@item.Category?.CategoryName</td>
-                        <td>@item.Requester?.FullName</td>
-                        <td><span class="badge badge-priority-@item.Priority">@item.Priority</span></td>
-                        <td><span class="badge badge-status-@statusClass">@item.Status</span></td>
-                        <td class="text-end">
-                            <a asp-controller="Tickets" asp-action="Details" asp-route-id="@item.TicketId" class="btn btn-sm btn-outline-secondary">Open</a>
-                        </td>
+                        <th>Ticket #</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Requester</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th></th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var statusClass = item.Status.Replace(" ", "");
+                        <tr>
+                            <td class="fw-semibold">@item.TicketNumber</td>
+                            <td>@item.Subject</td>
+                            <td>@item.Category?.CategoryName</td>
+                            <td>@item.Requester?.FullName</td>
+                            <td><span class="badge badge-priority-@item.Priority">@item.Priority</span></td>
+                            <td><span class="badge badge-status-@statusClass">@item.Status</span></td>
+                            <td class="text-end">
+                                <a asp-controller="Tickets" asp-action="Details" asp-route-id="@item.TicketId" class="btn btn-sm btn-outline-secondary">Open</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </div>

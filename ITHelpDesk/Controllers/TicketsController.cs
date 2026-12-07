@@ -18,15 +18,26 @@ public class TicketsController : Controller
         _context = context;
     }
 
-    // READ: List all tickets
+    // READ: List tickets filtered by user role
     public async Task<IActionResult> Index(string? status, string? search)
     {
+        var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
         var query = _context.SupportTickets
             .Include(t => t.Requester)
             .Include(t => t.Category)
             .Include(t => t.AssignedTechnician)
                 .ThenInclude(tech => tech!.User)
             .AsQueryable();
+
+        if (User.IsInRole("Requester"))
+        {
+            query = query.Where(t => t.UserId == currentUserId);
+        }
+        else if (User.IsInRole("Technician"))
+        {
+            query = query.Where(t => t.AssignedTechnician != null && t.AssignedTechnician.UserId == currentUserId);
+        }
 
         if (!string.IsNullOrWhiteSpace(status) && status != "All")
             query = query.Where(t => t.Status == status);
@@ -41,16 +52,27 @@ public class TicketsController : Controller
         return View(tickets);
     }
 
-    // AJAX ENDPOINT: Asynchronous ticket filtering for live UI updates
+    // AJAX ENDPOINT: Asynchronous ticket filtering respecting user role
     [HttpGet]
     public async Task<IActionResult> FilterTickets(string? status, string? search)
     {
+        var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
         var query = _context.SupportTickets
             .Include(t => t.Requester)
             .Include(t => t.Category)
             .Include(t => t.AssignedTechnician)
                 .ThenInclude(tech => tech!.User)
             .AsQueryable();
+
+        if (User.IsInRole("Requester"))
+        {
+            query = query.Where(t => t.UserId == currentUserId);
+        }
+        else if (User.IsInRole("Technician"))
+        {
+            query = query.Where(t => t.AssignedTechnician != null && t.AssignedTechnician.UserId == currentUserId);
+        }
 
         if (!string.IsNullOrWhiteSpace(status) && status != "All")
             query = query.Where(t => t.Status == status);
@@ -103,7 +125,7 @@ public class TicketsController : Controller
         return View();
     }
 
-    // CREATE: POST
+    // CREATE: POST -> Redirects directly to Dashboard
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(SupportTicket ticket)
@@ -112,6 +134,11 @@ public class TicketsController : Controller
         if (int.TryParse(userIdClaim, out int currentUserId))
         {
             ticket.UserId = currentUserId;
+        }
+
+        if (!User.IsInRole("Admin"))
+        {
+            ticket.AssignedTechnicianId = null;
         }
 
         ticket.TicketNumber = $"TCK-{DateTime.Now:yyyy}-{Random.Shared.Next(100, 999)}";
@@ -132,10 +159,11 @@ public class TicketsController : Controller
         await _context.SaveChangesAsync();
 
         TempData["Success"] = $"Ticket {ticket.TicketNumber} created successfully.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Dashboard", "Home");
     }
 
-    // UPDATE: GET
+    // UPDATE: GET (Admins and Technicians only)
+    [Authorize(Roles = "Admin,Technician")]
     public async Task<IActionResult> Edit(int id)
     {
         var ticket = await _context.SupportTickets.FindAsync(id);
@@ -145,9 +173,10 @@ public class TicketsController : Controller
         return View(ticket);
     }
 
-    // UPDATE: POST
+    // UPDATE: POST (Admins and Technicians only; only Admins can reassign technicians)
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Technician")]
     public async Task<IActionResult> Edit(int id, SupportTicket ticket)
     {
         if (id != ticket.TicketId) return BadRequest();
@@ -164,7 +193,10 @@ public class TicketsController : Controller
         if (existing == null) return NotFound();
 
         existing.CategoryId = ticket.CategoryId;
-        existing.AssignedTechnicianId = ticket.AssignedTechnicianId;
+        if (User.IsInRole("Admin"))
+        {
+            existing.AssignedTechnicianId = ticket.AssignedTechnicianId;
+        }
         existing.Subject = ticket.Subject;
         existing.Description = ticket.Description;
         existing.Priority = ticket.Priority;
@@ -210,7 +242,8 @@ public class TicketsController : Controller
         return RedirectToAction(nameof(Details), new { id = ticketId });
     }
 
-    // DELETE: GET confirmation
+    // DELETE: GET confirmation (Admin only)
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var ticket = await _context.SupportTickets
@@ -223,9 +256,10 @@ public class TicketsController : Controller
         return View(ticket);
     }
 
-    // DELETE: POST confirmed
+    // DELETE: POST confirmed (Admin only)
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var ticket = await _context.SupportTickets.FindAsync(id);
