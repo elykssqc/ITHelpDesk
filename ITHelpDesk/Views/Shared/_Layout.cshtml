@@ -3,45 +3,91 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ITHelpDesk</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - Helpdesk Hub</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ITHelpDesk.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ITHelpDesk</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container-fluid site-container">
+                <a class="navbar-brand brand-mark" asp-controller="Home" asp-action="Index"><span>✣</span> helpdesk</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                    <ul class="navbar-nav flex-grow-1 justify-content-center gap-lg-3">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Dashboard">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Tickets" asp-action="Index">Tickets</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Categories" asp-action="Index">Categories</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About">About & Contact</a></li>
                     </ul>
+                    <div class="d-flex gap-2 align-items-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="small fw-semibold text-muted me-2">@User.Identity.Name</span>
+                            <form method="post" asp-controller="Account" asp-action="Logout" class="m-0">
+                                <button class="btn btn-sm btn-outline-dark" type="submit">Sign out</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-dark" asp-controller="Account" asp-action="Login">Sign in</a>
+                            <a class="btn btn-sm btn-dark" asp-controller="Account" asp-action="Register">Register</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - ITHelpDesk - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main class="py-4">
+        <div class="site-container">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-container footer-grid">
+            <div>
+                <a class="brand-mark" asp-controller="Home" asp-action="Index"><span>✣</span> helpdesk</a>
+                <p class="text-muted mt-2 mb-0">Internal IT Service Desk & Ticketing System built on ASP.NET Core MVC & MySQL.</p>
+            </div>
+            <div>
+                <strong>Workspace</strong>
+                <a asp-controller="Home" asp-action="Dashboard">Dashboard</a>
+                <a asp-controller="Tickets" asp-action="Index">Support Tickets</a>
+                <a asp-controller="Tickets" asp-action="Create">Submit a Ticket</a>
+            </div>
+            <div>
+                <strong>Administration</strong>
+                <a asp-controller="Categories" asp-action="Index">SLA Categories</a>
+                <a asp-controller="Account" asp-action="Login">Staff Sign In</a>
+            </div>
+            <div>
+                <strong>Information</strong>
+                <a asp-controller="Home" asp-action="About">About & Contact</a>
+                <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

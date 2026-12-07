@@ -1,0 +1,37 @@
+﻿@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-5">
+        <div class="card-surface">
+            <h3 class="fw-bold mb-1">Sign in</h3>
+            <p class="text-muted small mb-4">Enter your credentials to access the IT Helpdesk.</p>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger py-2 small">@ViewBag.Error</div>
+            }
+
+            <form method="post" asp-action="Login">
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="admin@helpdesk.local" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn btn-dark w-100 mt-2">Sign In</button>
+            </form>
+
+            <div class="border-top mt-4 pt-3 small text-muted">
+                <div class="fw-semibold text-dark mb-1">Demo Accounts (Seeded in MySQL):</div>
+                <div>Admin: <code>admin@helpdesk.local</code> / <code>Admin@123</code></div>
+                <div>Tech: <code>alex.tech@helpdesk.local</code> / <code>Tech@123</code></div>
+                <div>User: <code>marcus.chen@company.local</code> / <code>User@123</code></div>
+            </div>
+        </div>
+    </div>
+</div>

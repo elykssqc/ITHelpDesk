@@ -1,0 +1,47 @@
+﻿@model ITHelpDesk.Models.User
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-6">
+        <div class="card-surface">
+            <h3 class="fw-bold mb-1">Create an Account</h3>
+            <p class="text-muted small mb-4">Register as a requester to submit and track IT tickets.</p>
+
+            <form method="post" asp-action="Register">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label fw-semibold">Full Name</label>
+                    <input asp-for="FullName" class="form-control" placeholder="Jane Doe" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold">Email Address</label>
+                    <input asp-for="Email" class="form-control" placeholder="jane.doe@company.local" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Department" class="form-label fw-semibold">Department</label>
+                    <input asp-for="Department" class="form-control" placeholder="Finance, HR, Operations..." />
+                    <span asp-validation-for="Department" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PasswordHash" class="form-label fw-semibold">Password</label>
+                    <input asp-for="PasswordHash" type="password" class="form-control" />
+                    <span asp-validation-for="PasswordHash" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-dark w-100 mt-2">Register Account</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

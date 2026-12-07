@@ -1,8 +1,44 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Welcome";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="card-surface py-5 px-4 px-md-5 text-center my-3">
+    <span class="badge bg-light text-dark border px-3 py-2 mb-3">IT Service Desk & Incident Management</span>
+    <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.03em;">Support that keeps your team moving.</h1>
+    <p class="lead text-muted mx-auto mb-4" style="max-width: 620px;">
+        Submit hardware, software, network, and access requests in seconds. Track technician assignments, SLA deadlines, and resolution notes in one place.
+    </p>
+    <div class="d-flex justify-content-center gap-3">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Home" asp-action="Dashboard" class="btn btn-dark btn-lg px-4">Open Dashboard</a>
+            <a asp-controller="Tickets" asp-action="Create" class="btn btn-outline-dark btn-lg px-4">New Ticket</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-dark btn-lg px-4">Sign In to Portal</a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-dark btn-lg px-4">Create Account</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-md-4">
+        <div class="card-surface h-100">
+            <h5 class="fw-bold">Structured Ticketing</h5>
+            <p class="text-muted mb-0">Categorize issues with clear priority levels and automatic ticket reference numbers.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-surface h-100">
+            <h5 class="fw-bold">Technician Assignment</h5>
+            <p class="text-muted mb-0">Route incidents directly to specialized IT personnel and monitor active workload.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-surface h-100">
+            <h5 class="fw-bold">Audit & Activity Logs</h5>
+            <p class="text-muted mb-0">Record diagnosis steps, internal notes, and resolution summaries on every ticket.</p>
+        </div>
+    </div>
 </div>

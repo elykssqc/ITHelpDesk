@@ -1,0 +1,27 @@
+﻿@model ITHelpDesk.Models.SupportTicket
+@{
+    ViewData["Title"] = "Delete Ticket";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-6">
+        <div class="card-surface border-danger">
+            <h4 class="fw-bold text-danger mb-2">Delete Ticket @Model.TicketNumber?</h4>
+            <p class="text-muted small mb-3">This action will permanently remove the ticket and all associated activity logs from the database.</p>
+
+            <div class="bg-light p-3 rounded mb-4 small">
+                <div><strong>Subject:</strong> @Model.Subject</div>
+                <div><strong>Category:</strong> @Model.Category?.CategoryName</div>
+                <div><strong>Requester:</strong> @Model.Requester?.FullName</div>
+            </div>
+
+            <form method="post" asp-action="Delete">
+                <input type="hidden" asp-for="TicketId" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger px-4">Confirm Delete</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

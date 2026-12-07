@@ -1,0 +1,36 @@
+﻿@model ITHelpDesk.Models.TicketCategory
+@{
+    ViewData["Title"] = "Add Category";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card-surface">
+            <h3 class="fw-bold mb-3">Add Ticket Category</h3>
+            <form method="post" asp-action="Create">
+                <div class="mb-3">
+                    <label asp-for="CategoryName" class="form-label fw-semibold">Category Name</label>
+                    <input asp-for="CategoryName" class="form-control" />
+                    <span asp-validation-for="CategoryName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                    <input asp-for="Description" class="form-control" />
+                </div>
+                <div class="mb-4">
+                    <label asp-for="SlaHours" class="form-label fw-semibold">SLA Target (Hours)</label>
+                    <input asp-for="SlaHours" type="number" class="form-control" value="24" />
+                    <span asp-validation-for="SlaHours" class="text-danger small"></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-dark">Save Category</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
