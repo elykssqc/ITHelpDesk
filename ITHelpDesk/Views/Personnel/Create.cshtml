@@ -65,10 +65,16 @@
         const techFields = document.getElementById('techFields');
         const specInput = document.getElementById('specInput');
 
-        roleSelect.addEventListener('change', () => {
+        function syncRoleFields() {
             const isTech = roleSelect.value === 'Technician';
             techFields.style.display = isTech ? 'flex' : 'none';
             specInput.required = isTech;
-        });
+            if (!isTech) {
+                specInput.value = '';
+            }
+        }
+
+        roleSelect.addEventListener('change', syncRoleFields);
+        syncRoleFields();
     </script>
 }

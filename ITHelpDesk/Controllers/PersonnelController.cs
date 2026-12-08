@@ -15,8 +15,6 @@ public class PersonnelController : Controller
     {
         _context = context;
     }
-
-    // List all Staff (Admins + Technicians)
     public async Task<IActionResult> Index()
     {
         var staffUsers = await _context.Users
@@ -31,13 +29,11 @@ public class PersonnelController : Controller
         return View(staffUsers);
     }
 
-    // GET: Form to create a new Technician or Admin
     public IActionResult Create()
     {
         return View();
     }
 
-    // POST: Create Staff Account (Admin or Technician)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
@@ -107,7 +103,6 @@ public class PersonnelController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // POST: Toggle availability status for Technicians
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleStatus(int id)

@@ -18,7 +18,6 @@ public class TicketsController : Controller
         _context = context;
     }
 
-    // READ: List tickets filtered by user role
     public async Task<IActionResult> Index(string? status, string? search)
     {
         var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -52,7 +51,6 @@ public class TicketsController : Controller
         return View(tickets);
     }
 
-    // AJAX ENDPOINT: Asynchronous ticket filtering respecting user role
     [HttpGet]
     public async Task<IActionResult> FilterTickets(string? status, string? search)
     {
@@ -101,7 +99,6 @@ public class TicketsController : Controller
         return Json(results);
     }
 
-    // READ: Single ticket details + activity updates
     public async Task<IActionResult> Details(int id)
     {
         var ticket = await _context.SupportTickets
@@ -118,14 +115,12 @@ public class TicketsController : Controller
         return View(ticket);
     }
 
-    // CREATE: GET
     public async Task<IActionResult> Create()
     {
         await PopulateDropdownsAsync();
         return View();
     }
 
-    // CREATE: POST -> Redirects directly to Dashboard
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(SupportTicket ticket)
@@ -148,6 +143,10 @@ public class TicketsController : Controller
 
         ModelState.Remove("TicketNumber");
         ModelState.Remove("UserId");
+        ModelState.Remove("Requester");
+        ModelState.Remove("Category");
+        ModelState.Remove("AssignedTechnician");
+        ModelState.Remove("Updates");
 
         if (!ModelState.IsValid)
         {
@@ -162,7 +161,6 @@ public class TicketsController : Controller
         return RedirectToAction("Dashboard", "Home");
     }
 
-    // UPDATE: GET (Admins and Technicians only)
     [Authorize(Roles = "Admin,Technician")]
     public async Task<IActionResult> Edit(int id)
     {
@@ -173,7 +171,6 @@ public class TicketsController : Controller
         return View(ticket);
     }
 
-    // UPDATE: POST (Admins and Technicians only; only Admins can reassign technicians)
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin,Technician")]
@@ -182,6 +179,10 @@ public class TicketsController : Controller
         if (id != ticket.TicketId) return BadRequest();
 
         ModelState.Remove("TicketNumber");
+        ModelState.Remove("Requester");
+        ModelState.Remove("Category");
+        ModelState.Remove("AssignedTechnician");
+        ModelState.Remove("Updates");
 
         if (!ModelState.IsValid)
         {
@@ -212,7 +213,6 @@ public class TicketsController : Controller
         return RedirectToAction(nameof(Details), new { id = existing.TicketId });
     }
 
-    // POST: Add a comment/update log to a ticket
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddUpdate(int ticketId, string updateType, string notes, bool isInternalNote)
@@ -242,7 +242,6 @@ public class TicketsController : Controller
         return RedirectToAction(nameof(Details), new { id = ticketId });
     }
 
-    // DELETE: GET confirmation (Admin only)
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -256,7 +255,6 @@ public class TicketsController : Controller
         return View(ticket);
     }
 
-    // DELETE: POST confirmed (Admin only)
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
